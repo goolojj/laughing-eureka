@@ -11,6 +11,22 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Auto-unzip if ZIP uploaded or find project root
+        run: |
+          if [ ! -f "build.gradle" ]; then
+            if ls *.zip 1> /dev/null 2>&1; then
+              for f in *.zip; do unzip -o "$f"; done
+            elif [ -d "phantom_v2" ]; then
+              cd phantom_v2
+            elif [ -d "phantom_src" ]; then
+              cd phantom_src
+            fi
+          fi
+          if [ ! -f "build.gradle" ]; then
+            echo "Error: build.gradle not found in root!"
+            exit 1
+          fi
+
       - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:
